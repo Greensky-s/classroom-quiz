@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<title>교실 퀴즈</title>
+<style>
+:root{--ink:#172e2a;--muted:#526661;--green:#0b5c49;--pale:#e0f0e7;--line:#cedbd5;--paper:#fff;--bg:#f5f7f2;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.48;cursor:default}
+header{border-bottom:1px solid var(--line);background:#fff}.bar{max-width:1120px;margin:auto;padding:17px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:800}.mark{display:grid;place-items:center;width:33px;height:33px;color:white;background:var(--green);border-radius:10px}.mark b{font-size:21px}.shell{max-width:1120px;margin:auto;padding:42px 26px}h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.16;overflow-wrap:anywhere}h2{font-size:1.4rem;letter-spacing:-.04em}p{line-height:1.65}.intro{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}.hero,.card{border-radius:23px;padding:32px}.hero{background:#dceee2;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;border:1px solid #d2e7d9}.eyebrow{color:#205a48;font-size:.85rem;font-weight:800;letter-spacing:.025em}.hero h1{margin:14px 0}.hero p,.muted{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line)}.stats{display:flex;flex-wrap:wrap;gap:12px 25px}.stats span{display:flex;flex-direction:column;gap:5px;font-size:.83rem;color:#34564b}.stats strong{font-size:1.4rem;color:var(--ink)}.start{display:flex;flex-direction:column;gap:18px;justify-content:center}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:grid;gap:7px;font-weight:700;font-size:.9rem;min-width:0}input,textarea,select{width:100%;border:1px solid #aebfb7;border-radius:10px;padding:11px;background:#fff;color:var(--ink)}textarea{resize:vertical}button{border:1px solid #aebfb7;border-radius:10px;padding:10px 15px;background:#fff;font-weight:750}button:hover:not(:disabled){border-color:var(--green);background:#eff7f2}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover:not(:disabled){background:#084836;color:white}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #328d6f;outline-offset:3px}.fine{font-size:.85rem}.foot{margin-top:24px;font-size:.84rem;color:var(--muted)}.narrow{max-width:780px;margin:auto}.stack{display:grid;gap:16px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}progress{width:100%;height:9px;accent-color:var(--green)}.question{padding-block:28px}.question h2{line-height:1.5;overflow-wrap:anywhere}.choice{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;overflow-wrap:anywhere}.choice:has(:checked){background:var(--pale);border-color:var(--green)}.choice input{width:auto;accent-color:var(--green)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(37px,1fr));gap:5px}.grid button{padding:7px 3px;font-size:.83rem}.grid .answered{background:var(--pale)}.grid [aria-current=true]{border:2px solid var(--green)}.score{font-size:clamp(2.6rem,8vw,4rem);font-weight:850;letter-spacing:-.06em}.review{border-top:1px solid var(--line);padding-top:11px;overflow-wrap:anywhere}.review summary{cursor:pointer;font-weight:750;line-height:1.5}.review p{margin-top:6px}.pass{color:var(--green)}.error{color:#942c23}.editor-row{border:1px solid var(--line);border-radius:12px;padding:15px}.editor-row summary{cursor:pointer;line-height:1.6;overflow-wrap:anywhere}.editor-row .stack{margin-top:12px}.editor-row textarea{min-height:78px}.notice{padding:12px 14px;border-radius:10px;background:var(--pale);font-size:.9rem}dialog{max-width:min(440px,92vw);border:1px solid var(--line);border-radius:20px;padding:25px;color:var(--ink)}dialog::backdrop{background:#14282080}
+@media(max-width:720px){.intro{grid-template-columns:1fr}.shell{padding:24px 15px}.bar{padding:13px 15px}.hero,.card{padding:22px}.hero{min-height:250px}.stats{gap:12px 20px}}
+@media(max-width:360px){.fields{grid-template-columns:1fr}.brand{font-size:.88rem}.bar button{padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><b>✓</b></span>교실 퀴즈</div><button id="leave" type="button" hidden>시험 나가기</button></div></header>
+<main class="shell">
+<section id="home" class="intro">
+<div class="hero">
+  <div><div class="eyebrow">온라인 시험</div><h1 id="title">시험 준비 중</h1><p id="description"></p></div>
+</div>
+<form id="register" class="card start">
+  <h2>응시자 등록</h2>
+  <div class="fields">
+    <label>학번<input name="number" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required></label>
+    <label>이름<input name="name" maxlength="50" required></label>
+  </div>
+  <label id="code-label" hidden>응시 코드<input name="code" maxlength="50" autocomplete="off" spellcheck="false"></label>
+  <button id="start" class="primary" type="submit" disabled>시험 시작 →</button>
+  <button id="retry-load" type="button" hidden>시험 정보 다시 불러오기</button>
+  <p id="home-status" class="muted fine" role="status">시험 정보를 불러오는 중입니다.</p>
+  <p class="muted fine">제출하면 학번·이름·답안·점수가 교사용 결과표에 기록됩니다.</p>
+</form>
+</section>
+<section id="test" class="stack narrow" hidden>
+<div class="row"><strong id="status"></strong><button id="ask-submit">시험 제출</button></div>
+<progress id="progress" aria-label="응답 완료 문항"></progress>
+<div class="card question stack"><p class="eyebrow" id="kind"></p><h2 id="prompt" tabindex="-1"></h2><div id="answers" class="stack"></div></div>
+<div class="row"><button id="prev">← 이전</button><button id="next" class="primary">다음 →</button></div>
+<div class="card stack"><h2>문항 이동</h2><div id="navigator" class="grid"></div></div>
+</section>
+
+<section id="result" class="narrow stack" hidden>
+  <div class="card stack">
+    <h2 id="result-heading" tabindex="-1">제출 완료</h2>
+    <p id="participant"></p>
+    <p id="score" class="score"></p>
+    <p id="verdict"></p>
+    <p id="result-summary" class="muted"></p>
+    <div><button id="restart" type="button">시험 홈</button></div>
+  </div>
+</section>
+</main>
+<dialog id="submit-dialog">
+  <form method="dialog" class="stack">
+    <h2>시험을 제출할까요?</h2><p id="submit-note"></p>
+    <div class="actions"><button value="cancel" autofocus>계속 풀기</button><button value="submit" class="primary">제출하고 결과 보기</button></div>
+  </form>
+</dialog>
+<dialog id="exit-dialog">
+  <form method="dialog" class="stack">
+    <h2>시험을 종료할까요?</h2><p>홈으로 돌아가면 이번 답안은 지워집니다.</p>
+    <div class="actions"><button value="cancel" autofocus>계속 풀기</button><button value="exit" class="primary">시험 홈</button></div>
+  </form>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const form = byId('register');
+let attempt = null;
+let position = 0;
+let busy = false;
+
+function rpc(method, ...args) {
+  return new Promise((resolve, reject) => {
+    const remote = google.script.run.withSuccessHandler(response => {
+      if (response?.ok) resolve(response.data);
+      else reject(new Error(response?.message || '처리 중 오류가 발생했습니다.'));
+    }).withFailureHandler(() => reject(new Error('서버 응답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.')));
+    remote[method](...args);
+  });
+}
+
+function show(screen) {
+  for (const id of ['home', 'test', 'result']) byId(id).hidden = id !== screen;
+  byId('leave').hidden = screen !== 'test';
+  window.scrollTo(0, 0);
+}
+
+async function loadHome() {
+  show('home');
+  const status = byId('home-status');
+  const start = byId('start');
+  const retry = byId('retry-load');
+  start.disabled = true;
+  retry.hidden = true;
+  status.textContent = '시험 정보를 불러오는 중입니다.';
+  try {
+    const info = await rpc('getQuizInfo');
+    byId('title').textContent = info.title;
+    byId('description').textContent = info.description;
+    byId('code-label').hidden = !info.needsCode;
+    form.elements.code.required = info.needsCode;
+    if (!info.needsCode) form.elements.code.value = '';
+    start.disabled = !info.open;
+    retry.hidden = info.open;
+    status.textContent = info.open ? '' : '지금은 시험이 닫혀 있습니다.';
+  } catch (error) {
+    status.textContent = error.message;
+    retry.hidden = false;
+  }
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const start = byId('start');
+  const status = byId('home-status');
+  if (start.disabled) return;
+  const data = new FormData(form);
+  const number = data.get('number').trim();
+  const name = data.get('name').trim();
+  const code = data.get('code').trim();
+  if (!name) {
+    status.textContent = '이름을 입력해 주세요.';
+    return;
+  }
+  start.disabled = true;
+  status.textContent = '문항을 불러오는 중입니다.';
+  try {
+    const exam = await rpc('startQuiz', code);
+    attempt = { ...exam, number, name, code, answers: Array(exam.questions.length).fill(null) };
+    position = 0;
+    show('test');
+    renderQuestion();
+  } catch (error) {
+    status.textContent = error.message;
+    start.disabled = false;
+  }
+});
+
+function make(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function answered(value) {
+  return value !== null && String(value).trim() !== '';
+}
+
+function updateProgress() {
+  const count = attempt.answers.filter(answered).length;
+  byId('status').textContent = '응답 ' + count + ' / ' + attempt.answers.length;
+  const progress = byId('progress');
+  progress.max = attempt.answers.length;
+  progress.value = count;
+  [...byId('navigator').children].forEach((item, index) => {
+    const done = answered(attempt.answers[index]);
+    item.classList.toggle('answered', done);
+    item.setAttribute('aria-label', (index + 1) + '번 문항, ' + (done ? '응답함' : '미응답'));
+  });
+}
+
+function navigate(index) {
+  if (busy) return;
+  position = index;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const index = position;
+  const question = attempt.questions[index];
+  const choice = question.type === 'choice';
+  byId('kind').textContent = (index + 1) + '번 문항 · ' + (choice ? '객관식' : '단답형');
+  byId('prompt').textContent = question.prompt;
+  const list = byId('answers');
+  list.replaceChildren();
+  if (choice) {
+    question.options.forEach((option, optionIndex) => {
+      const label = make('label', undefined, 'choice');
+      const radio = make('input');
+      radio.type = 'radio';
+      radio.name = 'choice';
+      radio.checked = attempt.answers[index] === optionIndex;
+      radio.addEventListener('change', () => {
+        attempt.answers[index] = optionIndex;
+        updateProgress();
+      });
+      label.append(radio, make('span', option));
+      list.append(label);
+    });
+  } else {
+    const label = make('label', '답안');
+    const field = make('input');
+    field.type = 'text';
+    field.value = attempt.answers[index] ?? '';
+    field.maxLength = 250;
+    field.addEventListener('input', () => {
+      attempt.answers[index] = field.value;
+      updateProgress();
+    });
+    label.append(field);
+    list.append(label);
+  }
+  byId('prev').disabled = index === 0;
+  byId('next').textContent = index === attempt.answers.length - 1 ? '제출하기' : '다음 →';
+  const numbers = attempt.questions.map((_, questionIndex) => {
+    const item = make('button', questionIndex + 1);
+    item.type = 'button';
+    if (questionIndex === index) item.setAttribute('aria-current', 'true');
+    item.onclick = () => navigate(questionIndex);
+    return item;
+  });
+  byId('navigator').replaceChildren(...numbers);
+  updateProgress();
+  byId('prompt').focus();
+}
+
+function openDialog(id) {
+  const dialog = byId(id);
+  dialog.returnValue = '';
+  dialog.showModal();
+}
+
+const submitStatus = make('p', '', 'notice');
+submitStatus.setAttribute('role', 'status');
+submitStatus.hidden = true;
+byId('status').parentElement.after(submitStatus);
+
+function askSubmit() {
+  if (busy) return;
+  const missing = attempt.answers.length - attempt.answers.filter(answered).length;
+  byId('submit-note').textContent = (missing ? '답하지 않은 문항이 ' + missing + '개 있습니다. ' : '')
+    + '통과에 필요한 정답 수는 ' + attempt.pass + '개입니다.';
+  openDialog('submit-dialog');
+}
+
+async function submit() {
+  if (busy) return;
+  busy = true;
+  const { submissionId, version, number, name, code, answers } = attempt;
+  const interactive = [...byId('test').querySelectorAll('button, input'), byId('leave')];
+  const initiallyDisabled = interactive.filter(element => element.disabled);
+  interactive.forEach(element => element.disabled = true);
+  submitStatus.hidden = false;
+  submitStatus.textContent = '답안을 저장하고 채점하는 중입니다. 이 화면을 잠시 유지해 주세요.';
+  try {
+    const result = await rpc('submitQuiz', { submissionId, version, number, name, code, answers });
+    byId('participant').textContent = number + ' · ' + name;
+    byId('score').textContent = result.correct + ' / ' + result.total;
+    byId('verdict').textContent = result.passed ? '통과' : '통과 기준 미달';
+    byId('verdict').className = result.passed ? 'pass' : 'error';
+    byId('result-summary').textContent = '통과 기준 ' + result.pass + '문항 · 미응답 ' + result.missing + '문항';
+    attempt = null;
+    submitStatus.hidden = true;
+    form.reset();
+    show('result');
+    byId('result-heading').focus();
+  } catch (error) {
+    submitStatus.textContent = error.message;
+  } finally {
+    interactive.forEach(element => element.disabled = initiallyDisabled.includes(element));
+    busy = false;
+  }
+}
+
+byId('ask-submit').onclick = askSubmit;
+byId('next').onclick = () => position < attempt.questions.length - 1 ? navigate(position + 1) : askSubmit();
+byId('prev').onclick = () => navigate(position - 1);
+byId('leave').onclick = () => openDialog('exit-dialog');
+byId('restart').onclick = loadHome;
+byId('retry-load').onclick = loadHome;
+byId('submit-dialog').addEventListener('close', event => {
+  if (event.target.returnValue === 'submit') submit();
+});
+byId('exit-dialog').addEventListener('close', event => {
+  if (event.target.returnValue === 'exit') {
+    attempt = null;
+    form.reset();
+    submitStatus.hidden = true;
+    loadHome();
+  }
+});
+loadHome();
+</script>
+</body>
+</html>
